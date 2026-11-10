@@ -2,7 +2,7 @@
 
 <img src="image/spring-logo.png" alt="logo" width="80"/>
 
-Autonomous agentic orchestration service, built on Spring Boot 4.1.1. `llm-deep-agent` (Maven
+Autonomous agentic orchestration service, built on Spring Boot 4.1.2. `llm-deep-agent` (Maven
 artifact `llm-deep-agent`, Spring application name `llm-orchestrator`) runs multi-step **ReAct**
 (Reason + Act) loops that plan, call an LLM gateway, retrieve grounded context, invoke external
 tools over MCP, delegate to nested sub-agents, and — optionally — remember facts across runs. It
@@ -931,7 +931,7 @@ Documented here rather than glossed over, since they're visible directly in the 
 
 <ul>
 
-- Spring Boot 4.1.1, Spring AI 2.0.1 (MCP client, chat memory, StringTemplate-based prompt templates)
+- Spring Boot 4.1.2, Spring AI 2.0.2 (MCP client, chat memory, StringTemplate-based prompt templates)
 - PostgreSQL (run/step/task/approval/artifact/memory state) with Flyway migrations
 - Keycloak OAuth2 — inbound: `"llm-gateway"` realm; outbound to gateway/RAG/graph-RAG: same
   `"llm-gateway"` realm via `PlatformTokenService`; outbound to MCP: separate `"org-mcp"` realm via
