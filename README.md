@@ -17,7 +17,8 @@ Port: **8090** | Context path: `/orchestrator/v1` | Base API path: `/api/v1/agen
 
 ---
 
-## <span style="color:hsl(68,80%,50%)">Table of Contents</span>
+<a id="table-of-contents"></a>
+## <span style="color:hsl(68,80%,50%)"><a name="h-00-table-of-contents"><img src="images/icons/heading/README/00-table-of-contents.svg" height="36" align="middle" alt="Table of Contents"></a></span>
 
 1. 🤖 [What is an agent orchestrator, and what problem does it solve?](#what-is-an-agent-orchestrator-and-what-problem-does-it-solve)
 2. 💡 [What is ReAct?](#what-is-react)
@@ -42,7 +43,7 @@ Port: **8090** | Context path: `/orchestrator/v1` | Base API path: `/api/v1/agen
 ---
 
 <a id="what-is-an-agent-orchestrator-and-what-problem-does-it-solve"></a>
-## <span style="color:hsl(205,80%,58%)">1. 🤖 What is an agent orchestrator, and what problem does it solve?</span>
+## <span style="color:hsl(205,80%,58%)">1. 🤖 <a name="h-01-what-is-an-agent-orchestrator-and-what-problem-does-it-solve"><img src="images/icons/heading/README/01-what-is-an-agent-orchestrator-and-what-problem-does-it-solve.svg" height="36" align="middle" alt="What is an agent orchestrator, and what problem does it solve?"></a></span>
 
 <p align="center">
   <img src="image/workflow-vs-agents.png" alt="Workflow: an orchestrator fans out to LLM calls in predefined paths and a synthesizer joins them. Agent: an LLM call chooses a tool action, gets feedback, and loops until done" width="640"/>
@@ -109,7 +110,7 @@ Concretely, this service solves:
 ---
 
 <a id="what-is-react"></a>
-## <span style="color:hsl(343,80%,58%)">2. 💡 What is ReAct?</span>
+## <span style="color:hsl(343,80%,58%)">2. 💡 <a name="h-02-what-is-react"><img src="images/icons/heading/README/02-what-is-react.svg" height="36" align="middle" alt="What is ReAct?"></a></span>
 
 **ReAct** stands for **Re**asoning + **Act**ing. It is a prompting pattern for LLM-based agents
 where the model alternates between two phases in a loop:
@@ -133,7 +134,7 @@ handle multi-step tasks the way a human analyst would, one step at a time.
 ---
 
 <a id="system-architecture"></a>
-## <span style="color:hsl(120,80%,58%)">3. 🏗️ System architecture</span>
+## <span style="color:hsl(120,80%,58%)">3. 🏗️ <a name="h-03-system-architecture"><img src="images/icons/heading/README/03-system-architecture.svg" height="36" align="middle" alt="System architecture"></a></span>
 
 `llm-deep-agent` does not implement an LLM, a retriever, or any of the tools it calls — it composes
 calls to four other systems, each already deployed as its own service:
@@ -207,7 +208,7 @@ separate concerns (see [Security posture](#security-posture)).
 ---
 
 <a id="the-agent-loop-in-detail"></a>
-## <span style="color:hsl(258,80%,58%)">4. 🤖 The agent loop in detail</span>
+## <span style="color:hsl(258,80%,58%)">4. 🤖 <a name="h-04-the-agent-loop-in-detail"><img src="images/icons/heading/README/04-the-agent-loop-in-detail.svg" height="36" align="middle" alt="The agent loop in detail"></a></span>
 
 `AgentLoopExecutor.continueRun(long runId)` is the reentrant core. Every call re-derives all state
 for that run from `AgentRunRepository` — the run's status, its persisted `AgentStep`s, its token
@@ -284,7 +285,7 @@ leaving the row stuck at `RUNNING` forever.
 ---
 
 <a id="integration-point-the-gateway-gatewayclient-platformtokenservice"></a>
-## <span style="color:hsl(35,80%,58%)">5. 🚪 Integration point: the gateway (`GatewayClient`, `PlatformTokenService`)</span>
+## <span style="color:hsl(35,80%,58%)">5. 🚪 <a name="h-05-integration-point-the-gateway-gatewayclient-platformtokenservice"><img src="images/icons/heading/README/05-integration-point-the-gateway-gatewayclient-platformtokenservice.svg" height="36" align="middle" alt="Integration point: the gateway (GatewayClient, PlatformTokenService)"></a></span>
 
 `GatewayClient` (`src/main/java/com/org/llm/deepagent/client/GatewayClient.java`) is a thin
 `RestClient` wrapper over `llm-gateway-core`'s HTTP API. It is the **only** way this service talks
@@ -323,7 +324,7 @@ rather than surfacing as a runtime SSRF vector later (see [Security posture](#se
 ---
 
 <a id="integration-point-rag-and-hybrid-rag-ragclient-graphragclient"></a>
-## <span style="color:hsl(173,80%,58%)">6. 🤖 Integration point: RAG and hybrid RAG (`RagClient`, `GraphRagClient`)</span>
+## <span style="color:hsl(173,80%,58%)">6. 🤖 <a name="h-06-integration-point-rag-and-hybrid-rag-ragclient-graphragclient"><img src="images/icons/heading/README/06-integration-point-rag-and-hybrid-rag-ragclient-graphragclient.svg" height="36" align="middle" alt="Integration point: RAG and hybrid RAG (RagClient, GraphRagClient)"></a></span>
 
 `RagClient` wraps `llm-rag-pipeline`'s HTTP API (`POST /retrieve`, `POST /generate`), using the
 exact same `PlatformTokenService` token as `GatewayClient` (same Keycloak realm). Two actions route
@@ -368,7 +369,7 @@ build the planner LLM will not select them on its own.
 ---
 
 <a id="integration-point-mcp-tools-resilienttoolcallbackprovider-mcptokenservice"></a>
-## <span style="color:hsl(310,80%,58%)">7. 🛡️ Integration point: MCP tools (`ResilientToolCallbackProvider`, `McpTokenService`)</span>
+## <span style="color:hsl(310,80%,58%)">7. 🛡️ <a name="h-07-integration-point-mcp-tools-resilienttoolcallbackprovider-mcptokenservice"><img src="images/icons/heading/README/07-integration-point-mcp-tools-resilienttoolcallbackprovider-mcptokenservice.svg" height="36" align="middle" alt="Integration point: MCP tools (ResilientToolCallbackProvider, McpTokenService)"></a></span>
 
 MCP (Model Context Protocol) tool servers are how this service reaches systems with real side
 effects — creating a GitHub issue, rescheduling a deployment, sending a notification. Spring AI's
@@ -424,7 +425,7 @@ token services rather than one shared one.
 ---
 
 <a id="long-term-memory-longtermmemoryservice"></a>
-## <span style="color:hsl(88,80%,58%)">8. 🧠 Long-term memory (`LongTermMemoryService`)</span>
+## <span style="color:hsl(88,80%,58%)">8. 🧠 <a name="h-08-long-term-memory-longtermmemoryservice"><img src="images/icons/heading/README/08-long-term-memory-longtermmemoryservice.svg" height="36" align="middle" alt="Long-term memory (LongTermMemoryService)"></a></span>
 
 Long-term memory is the one capability in this service that persists knowledge **across** runs
 rather than within a single run's transcript, and it's off by default
@@ -481,7 +482,7 @@ column, keeping the schema portable across Postgres versions without the pgvecto
 ---
 
 <a id="request-lifecycle--sequence-diagram"></a>
-## <span style="color:hsl(225,80%,58%)">9. 🔹 Request lifecycle — sequence diagram</span>
+## <span style="color:hsl(225,80%,58%)">9. 🔹 <a name="h-09-request-lifecycle-sequence-diagram"><img src="images/icons/heading/README/09-request-lifecycle-sequence-diagram.svg" height="36" align="middle" alt="Request lifecycle — sequence diagram"></a></span>
 
 The following traces one representative request end-to-end: a user asks a question that needs a
 tool call, the tool call needs human approval, and the run completes with long-term memory enabled.
@@ -564,7 +565,7 @@ sequenceDiagram
 ---
 
 <a id="human-approval-gate"></a>
-## <span style="color:hsl(3,80%,58%)">10. 🔹 Human approval gate</span>
+## <span style="color:hsl(3,80%,58%)">10. 🔹 <a name="h-10-human-approval-gate"><img src="images/icons/heading/README/10-human-approval-gate.svg" height="36" align="middle" alt="Human approval gate"></a></span>
 
 Certain actions require human sign-off before they're dispatched, configured independently for MCP
 and non-MCP actions:
@@ -595,7 +596,7 @@ rejected, by whom, with what reason) is recorded in `approval_audit`.
 ---
 
 <a id="sub-agent-delegation"></a>
-## <span style="color:hsl(140,80%,58%)">11. 🤖 Sub-agent delegation</span>
+## <span style="color:hsl(140,80%,58%)">11. 🤖 <a name="h-11-sub-agent-delegation"><img src="images/icons/heading/README/11-sub-agent-delegation.svg" height="36" align="middle" alt="Sub-agent delegation"></a></span>
 
 `DELEGATE_SUBAGENT` creates a nested run under the parent: `SubAgentRoutingStrategy` calls
 `AgentLoopExecutor.runSubAgentToCompletion(prompt, sessionId, parentRunId, rootRunId)`
@@ -634,7 +635,7 @@ is itself blocked on a human decision; `FAILED`/`RUNNING`/`CANCELLED` → an err
 ---
 
 <a id="context-compaction"></a>
-## <span style="color:hsl(278,80%,58%)">12. 🔹 Context compaction</span>
+## <span style="color:hsl(278,80%,58%)">12. 🔹 <a name="h-12-context-compaction"><img src="images/icons/heading/README/12-context-compaction.svg" height="36" align="middle" alt="Context compaction"></a></span>
 
 `ContextCompactor.buildTranscript(run, steps)` decides what the planner actually sees on each turn.
 Below `agent.compaction-trigger-steps` (default 8) persisted steps, every step is rendered verbatim.
@@ -666,7 +667,7 @@ without exhausting the planner's own context window.
 ---
 
 <a id="resilience-circuit-breakers-retries-timeouts"></a>
-## <span style="color:hsl(55,80%,50%)">13. 🛡️ Resilience: circuit breakers, retries, timeouts</span>
+## <span style="color:hsl(55,80%,50%)">13. 🛡️ <a name="h-13-resilience-circuit-breakers-retries-timeouts"><img src="images/icons/heading/README/13-resilience-circuit-breakers-retries-timeouts.svg" height="36" align="middle" alt="Resilience: circuit breakers, retries, timeouts"></a></span>
 
 Every outbound call this service makes — to the gateway, to RAG, to graph-RAG, and to every MCP
 server — goes through Resilience4j, configured per named instance in `application.yaml`:
@@ -694,7 +695,7 @@ failure each map onto distinct, planner-legible observation strings rather than 
 ---
 
 <a id="security-posture"></a>
-## <span style="color:hsl(193,80%,58%)">14. 🔐 Security posture</span>
+## <span style="color:hsl(193,80%,58%)">14. 🔐 <a name="h-14-security-posture"><img src="images/icons/heading/README/14-security-posture.svg" height="36" align="middle" alt="Security posture"></a></span>
 
 **Layer 1 — Entry guard (`PromptInjectionGuard`).** The user's initial prompt is checked in
 `AgentLoopExecutor.startRun()` before any database row is written or any LLM call is made. Patterns
@@ -762,7 +763,7 @@ not as the end user.
 ---
 
 <a id="configuration-reference"></a>
-## <span style="color:hsl(330,80%,58%)">15. 📚 Configuration reference</span>
+## <span style="color:hsl(330,80%,58%)">15. 📚 <a name="h-15-configuration-reference"><img src="images/icons/heading/README/15-configuration-reference.svg" height="36" align="middle" alt="Configuration reference"></a></span>
 
 All of the following live in `src/main/resources/application.yaml` unless noted; every property has
 an environment-variable override (shown) so none of this needs a rebuild to change per-environment.
@@ -824,7 +825,7 @@ an environment-variable override (shown) so none of this needs a rebuild to chan
 ---
 
 <a id="feature-flags"></a>
-## <span style="color:hsl(298,80%,58%)">16. 🔹 Feature flags</span>
+## <span style="color:hsl(298,80%,58%)">16. 🔹 <a name="h-16-feature-flags"><img src="images/icons/heading/README/16-feature-flags.svg" height="36" align="middle" alt="Feature flags"></a></span>
 
 Runtime feature flags under `app.features.*` (bound by `FeatureFlagProperties`) let individual
 capabilities be toggled without redeployment:
@@ -845,7 +846,7 @@ vector-only.
 ---
 
 <a id="operational-concerns-recovery-retention-observability"></a>
-## <span style="color:hsl(75,80%,58%)">17. 📈 Operational concerns: recovery, retention, observability</span>
+## <span style="color:hsl(75,80%,58%)">17. 📈 <a name="h-17-operational-concerns-recovery-retention-observability"><img src="images/icons/heading/README/17-operational-concerns-recovery-retention-observability.svg" height="36" align="middle" alt="Operational concerns: recovery, retention, observability"></a></span>
 
 <ul>
 
@@ -893,7 +894,7 @@ java -jar target/llm-deep-agent-*.jar --spring.profiles.active=prod
 ---
 
 <a id="known-gaps-and-rough-edges"></a>
-## <span style="color:hsl(213,80%,58%)">18. ⚠️ Known gaps and rough edges</span>
+## <span style="color:hsl(213,80%,58%)">18. ⚠️ <a name="h-18-known-gaps-and-rough-edges"><img src="images/icons/heading/README/18-known-gaps-and-rough-edges.svg" height="36" align="middle" alt="Known gaps and rough edges"></a></span>
 
 Documented here rather than glossed over, since they're visible directly in the source:
 
@@ -919,7 +920,7 @@ Documented here rather than glossed over, since they're visible directly in the 
 ---
 
 <a id="port-map-and-tech-stack"></a>
-## <span style="color:hsl(350,80%,58%)">19. 🧰 Port map and tech stack</span>
+## <span style="color:hsl(350,80%,58%)">19. 🧰 <a name="h-19-port-map-and-tech-stack"><img src="images/icons/heading/README/19-port-map-and-tech-stack.svg" height="36" align="middle" alt="Port map and tech stack"></a></span>
 
 | Service                       | Port      |
 |-------------------------------|-----------|
