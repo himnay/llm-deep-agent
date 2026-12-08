@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:19beta1
+    image: postgres:19
     container_name: spring-ai
     environment:
       POSTGRES_DB: spring_ai
