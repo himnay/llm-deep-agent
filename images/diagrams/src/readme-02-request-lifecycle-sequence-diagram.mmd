@@ -1,0 +1,73 @@
+%%{init:{'sequence':{'wrap':true,'width':188,'actorMargin':14}}}%%
+sequenceDiagram
+    autonumber
+    actor User as Caller
+    participant Ctrl as AgentController
+    participant Guard as PromptInjectionGuard
+    participant Exec as AgentLoopExecutor
+    participant DB as PostgreSQL (agent_run/step/task)
+    participant Mem as LongTermMemoryService
+    participant PTok as PlatformTokenService
+    participant KC1 as Keycloak ("llm-gateway" realm)
+    participant GW as llm-gateway-core
+    participant Chain as RoutingStrategyChain
+    participant MTok as McpTokenService
+    participant KC2 as Keycloak ("org-mcp" realm)
+    participant MCP as MCP tool server
+
+    User->>Ctrl: POST /api/v1/agent/run {prompt, sessionId}
+    Ctrl->>Exec: startRun(prompt, sessionId, createdBy)
+    Exec->>Guard: isQuerySafe(prompt)
+    Guard-->>Exec: safe
+    Exec->>DB: createRun(...) status=RUNNING
+    Exec-->>Ctrl: AgentRun (status=RUNNING)
+    Ctrl-->>User: 200 OK {runId, status: RUNNING}
+
+    Note over Exec: background virtual thread picks up continueRun(runId)
+    Exec->>Mem: recall(run.prompt())  [first planning call only]
+    Mem->>PTok: getToken()
+    PTok->>KC1: client_credentials (cached after first call)
+    KC1-->>PTok: access_token
+    Mem->>GW: POST /embed (objective)
+    GW-->>Mem: embedding
+    Mem-->>Exec: "Relevant facts remembered..." block (or "")
+
+    Exec->>PTok: getToken()
+    PTok-->>Exec: cached access_token
+    Exec->>GW: POST /query (planner system+user prompt)
+    GW-->>Exec: {"action":"MCP_TOOL","toolName":"createDeployment",...}
+
+    Exec->>Exec: isApprovalRequired(MCP_TOOL, "createDeployment") == true
+    Exec->>DB: markAwaitingApproval(runId, plannedAction)
+    Exec--)User: SSE "awaiting_approval" event (if subscribed)
+
+    User->>Ctrl: POST /api/v1/agent/run/{id}/approve
+    Ctrl->>Exec: approve(runId, actor)
+    Exec->>DB: claimPendingAction(runId) [race-safe]
+    Exec->>DB: record approval_audit
+    Exec->>Chain: dispatch(context, plannedAction)
+    Chain->>MTok: getToken()
+    MTok->>KC2: client_credentials (cached after first call)
+    KC2-->>MTok: access_token
+    Chain->>MCP: createDeployment(args) [w/ retry + circuit breaker]
+    MCP-->>Chain: tool result
+    Chain-->>Exec: StepResult.ok(observation)
+    Exec->>Guard: isQuerySafe(observation) [indirect-injection check]
+    Exec->>DB: saveStep(...)
+    Exec--)User: SSE "step" event
+
+    Note over Exec: loop continues — next planning call
+    Exec->>GW: POST /query (planner sees the new observation)
+    GW-->>Exec: {"action":"FINAL_ANSWER","input":"Deployment created..."}
+    Exec->>DB: complete(runId, COMPLETED, finalAnswer)
+    Exec--)User: SSE "done" event
+
+    Exec->>Mem: remember(finalRun) [async, off hot path — long-term-memory-enabled=true]
+    Mem->>GW: POST /query (distill facts)
+    GW-->>Mem: ["fact 1", "fact 2"]
+    Mem->>GW: POST /embed (per fact)
+    GW-->>Mem: embedding
+    Mem->>DB: INSERT agent_memory rows
+
+    User->>Ctrl: GET /api/v1/agent/run/{id} (poll, any time)
+    Ctrl-->>User: AgentRun {status, finalAnswer, steps[]}

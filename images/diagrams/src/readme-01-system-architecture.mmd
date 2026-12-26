@@ -1,0 +1,59 @@
+flowchart TB
+    subgraph Caller["Caller"]
+        UI["API client / UI<br/>(JWT bearer token)"]
+    end
+
+    subgraph Orchestrator["llm-deep-agent (this service) — port 8090"]
+        direction TB
+        Controller["AgentController<br/>/api/v1/agent/run"]
+        Loop["AgentLoopExecutor<br/>ReAct plan/act/observe loop"]
+        Chain["RoutingStrategyChain<br/>(Strategy + Chain of Responsibility)"]
+        Compactor["ContextCompactor"]
+        Guard["PromptInjectionGuard"]
+        Memory["LongTermMemoryService"]
+        PlatformToken["PlatformTokenService<br/>(Keycloak client-credentials,<br/>'llm-gateway' realm)"]
+        McpToken["McpTokenService<br/>(Keycloak client-credentials,<br/>'org-mcp' realm)"]
+        DB[("PostgreSQL<br/>agent_run / agent_step / agent_task /<br/>approval_audit / agent_artifact / agent_memory")]
+
+        Controller -->|"2"| Loop
+        Loop -->|"7"| Chain
+        Loop --> Compactor
+        Loop -->|"3"| Guard
+        Loop -->|"5"| Memory
+        Loop <-->|"4"| DB
+    end
+
+    subgraph Gateway["llm-gateway-core — port 8080"]
+        GW["POST /chat, /query, /embed"]
+    end
+
+    subgraph Rag["llm-rag-pipeline — port 8081"]
+        RAG["POST /retrieve, /generate"]
+    end
+
+    subgraph GraphRag["llm-rag-graph — port 8083"]
+        GRAG["POST /rag/query<br/>(Neo4j-backed)"]
+    end
+
+    subgraph Mcp["llm-mcp tool servers — ports 8082-8087"]
+        MCP["deployment, github, hr,<br/>notification, gmail, travel"]
+    end
+
+    subgraph KC["Keycloak"]
+        KCGW["'llm-gateway' realm"]
+        KCMCP["'org-mcp' realm"]
+    end
+
+    UI -->|"1. Bearer JWT"| Controller
+    Chain -->|"8. GatewayClient.chat/query/embed"| GW
+    Chain -->|"8. RagClient.retrieve/generate"| RAG
+    Chain -->|"8. GraphRagClient.query"| GRAG
+    Chain -->|"8. ResilientToolCallbackProvider"| MCP
+    Compactor -->|"GatewayClient.query"| GW
+    Memory -->|"6. GatewayClient.query/embed"| GW
+    PlatformToken -->|"client_credentials"| KCGW
+    McpToken -->|"client_credentials"| KCMCP
+    GW -.->|"token used by"| PlatformToken
+    RAG -.->|"token used by"| PlatformToken
+    GRAG -.->|"token used by"| PlatformToken
+    MCP -.->|"token used by"| McpToken
