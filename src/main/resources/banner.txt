@@ -1,10 +1,14 @@
 
-  _      _      __  __     ___            _
- | |    | |    |  \/  |   / _ \          | |
- | |    | |    | \  / |  | | | |_ __ ___| |__   ___  ___| |_ _ __ __ _| |_ ___  _ __
- | |    | |    | |\/| |  | | | | '__/ __| '_ \ / _ \/ __| __| '__/ _` | __/ _ \| '__|
- | |____| |____| |  | |  | |_| | | | (__| | | |  __/\__ \ |_| | | (_| | || (_) | |
- |______|______|_|  |_|   \___/|_|  \___|_| |_|\___||___/\__|_|  \__,_|\__\___/|_|
-
- :: Spring Boot ::  (v${spring-boot.version})
- :: llm-deep-agent :: ${application.version}
+${AnsiColor.51}  _      _      __  __     ___            _
+${AnsiColor.45} | |    | |    |  \/  |   / _ \          | |
+${AnsiColor.39} | |    | |    | \  / |  | | | |_ __ ___| |__   ___  ___| |_ _ __ __ _| |_ ___  _ __
+${AnsiColor.39} | |    | |    | |\/| |  | | | | '__/ __| '_ \ / _ \/ __| __| '__/ _` | __/ _ \| '__|
+${AnsiColor.63} | |____| |____| |  | |  | |_| | | | (__| | | |  __/\__ \ |_| | | (_| | || (_) | |
+${AnsiColor.99} |______|______|_|  |_|   \___/|_|  \___|_| |_|\___||___/\__|_|  \__,_|\__\___/|_|
+${AnsiColor.DEFAULT}
+${AnsiColor.GREEN} :: llm-deep-agent ::${AnsiColor.DEFAULT}     (v0.0.1-SNAPSHOT)
+${AnsiColor.GREEN} :: Spring Boot ::${AnsiColor.DEFAULT}        (${spring-boot.version})
+${AnsiColor.GREEN} :: Java ::${AnsiColor.DEFAULT}               (${java.version})
+${AnsiColor.GREEN} :: Port ::${AnsiColor.DEFAULT}               ${server.port:8080}
+${AnsiColor.GREEN} :: Database ::${AnsiColor.DEFAULT}           ${spring.datasource.url}
+${AnsiColor.GREEN} :: Profile ::${AnsiColor.DEFAULT}            ${spring.profiles.active:default}
