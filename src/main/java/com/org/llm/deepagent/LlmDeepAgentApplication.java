@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 class LlmDeepAgentApplication {
 
     /** Application entry point. */
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(LlmDeepAgentApplication.class, args);
     }
 }
