@@ -115,10 +115,17 @@ Concretely, this service solves:
 **ReAct** stands for **Re**asoning + **Act**ing. It is a prompting pattern for LLM-based agents
 where the model alternates between two phases in a loop:
 
+<img src="images/tables/README/what-is-react.webp" width="700" alt="Table: What is ReAct? (Reason, Act)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: What is ReAct? -->
 | Phase      | What happens                                                                                                                                     |
 |------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Reason** | The LLM looks at the goal and the history of what has happened so far, then decides what the single best next action is (and why).               |
 | **Act**    | That action is executed — calling a tool, querying a database, generating text, writing a file — and the result (the *observation*) is recorded. |
+
+</details>
 
 The loop repeats: the LLM reasons about the new observation, picks the next action, acts, observes,
 and so on — until it has enough information to produce a final answer.
@@ -234,11 +241,18 @@ memory beans), but `openai.api-key` is a placeholder; no code path in this servi
 directly. `GatewayClient` exposes three operations, all of them Resilience4j-wrapped
 (`@Retry` + `@CircuitBreaker`, instance name `gateway`):
 
+<img src="images/tables/README/integration-point-the-gateway-gatewayclient-platfo.webp" width="700" alt="Table: Integration point: the gateway (GatewayClient, PlatformTokenService) (chat(prompt, systemPrompt, sessionId), query(prompt, systemPrompt), embed(text))">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Integration point: the gateway (GatewayClient, PlatformTokenService) -->
 | Method                                  | Downstream endpoint | Used by                                                                                                                             |
 |-----------------------------------------|---------------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `chat(prompt, systemPrompt, sessionId)` | `POST /chat`        | `GatewayLlmRoutingStrategy` — the `GATEWAY_LLM` action                                                                              |
 | `query(prompt, systemPrompt)`           | `POST /query`       | `AgentLoopExecutor.plan(...)` (the planner call itself), `ContextCompactor.summarize(...)`, `LongTermMemoryService.remember/recall` |
 | `embed(text)`                           | `POST /embed`       | `LongTermMemoryService` only, for both storing and recalling facts                                                                  |
+
+</details>
 
 Every one of these calls carries `Authorization: Bearer <token>` where the token comes from
 `PlatformTokenService.getToken()` — this service's own machine identity, not the caller's inbound
@@ -539,12 +553,19 @@ without exhausting the planner's own context window.
 Every outbound call this service makes — to the gateway, to RAG, to graph-RAG, and to every MCP
 server — goes through Resilience4j, configured per named instance in `application.yaml`:
 
+<img src="images/tables/README/resilience-circuit-breakers-retries-timeouts.webp" width="700" alt="Table: Resilience: circuit breakers, retries, timeouts (gateway, rag, graph-rag, mcp-deployment, mcp-github, mcp-unknown)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Resilience: circuit breakers, retries, timeouts -->
 | Instance name(s)                              | Used by                                                                                                     | Retry                           | Circuit breaker                                                |
 |-----------------------------------------------|-------------------------------------------------------------------------------------------------------------|---------------------------------|----------------------------------------------------------------|
 | `gateway`                                     | `GatewayClient`                                                                                             | 3 attempts, 1s base, ×2 backoff | window 10, 50% failure threshold, 30s open, 3 half-open probes |
 | `rag`                                         | `RagClient`                                                                                                 | same as `gateway`               | same as `gateway`                                              |
 | `graph-rag`                                   | `GraphRagClient`                                                                                            | same as `gateway`               | same as `gateway`                                              |
 | `mcp-deployment`, `mcp-github`, `mcp-unknown` | `ResilientToolCallbackProvider` (per configured MCP server name; unmapped tools fall back to `mcp-unknown`) | 2 attempts, 500ms               | window 10, 50% failure threshold, 30s open                     |
+
+</details>
 
 For the gateway/RAG/graph-RAG clients, `@Retry`+`@CircuitBreaker` are declarative annotations with
 explicit `fallbackMethod`s that return a structured "unavailable" response object
@@ -637,6 +658,11 @@ an environment-variable override (shown) so none of this needs a rebuild to chan
 
 ### <span style="color:hsl(108,80%,58%)">Agent loop (`agent.*`)</span>
 
+<img src="images/tables/README/agent-loop-agent.webp" width="688" alt="Table: Agent loop (agent.*) (agent.max-iterations, agent.sub-agent-max-iterations, agent.step-timeout-seconds, agent.compaction-trigger-steps, agent.compaction-keep-recent-steps, agent.approval-required-actions, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Agent loop (agent.*) -->
 | Property                             | Env Var                              | Default       | Meaning                                                                                   |
 |--------------------------------------|--------------------------------------|---------------|-------------------------------------------------------------------------------------------|
 | `agent.max-iterations`               | `AGENT_MAX_ITERATIONS`               | `25`          | Hard cap on loop iterations for a top-level run                                           |
@@ -654,8 +680,15 @@ an environment-variable override (shown) so none of this needs a rebuild to chan
 | `agent.max-scratchpad-files`         | `AGENT_MAX_SCRATCHPAD_FILES`         | `20`          | Max distinct scratchpad files per run tree                                                |
 | `agent.max-scratchpad-file-chars`    | `AGENT_MAX_SCRATCHPAD_FILE_CHARS`    | `20000`       | Max characters allowed in one scratchpad file                                             |
 
+</details>
+
 ### <span style="color:hsl(245,80%,58%)">Downstream services</span>
 
+<img src="images/tables/README/downstream-services.webp" width="860" alt="Table: Downstream services (gateway.base-url, gateway.provider, rag.base-url, graph-rag.base-url, graph-rag.enabled, platform.auth.token-uri, platform.auth.client-id, platform.auth.client-secret, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Downstream services -->
 | Property                      | Env Var                        | Default                                                                  |
 |-------------------------------|--------------------------------|--------------------------------------------------------------------------|
 | `gateway.base-url`            | `GATEWAY_BASE_URL`             | `http://localhost:8080/llm/v1`                                           |
@@ -671,8 +704,15 @@ an environment-variable override (shown) so none of this needs a rebuild to chan
 | `mcp.oauth2.client-secret`    | `MCP_OAUTH2_CLIENT_SECRET`     | `llm-orchestrator-secret`                                                |
 | `mcp.auth-token`              | `MCP_AUTH_TOKEN`               | *(empty)* — static bearer for non-OAuth2 MCP servers                     |
 
+</details>
+
 ### <span style="color:hsl(23,80%,58%)">Long-term memory (`app.memory.*`)</span>
 
+<img src="images/tables/README/long-term-memory-app-memory.webp" width="700" alt="Table: Long-term memory (app.memory.*) (app.memory.max-facts-per-run, app.memory.recall-top-k, app.memory.min-similarity, app.memory.candidate-limit)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Long-term memory (app.memory.*) -->
 | Property                       | Env Var                    | Default |
 |--------------------------------|----------------------------|---------|
 | `app.memory.max-facts-per-run` | `MEMORY_MAX_FACTS_PER_RUN` | `5`     |
@@ -680,14 +720,23 @@ an environment-variable override (shown) so none of this needs a rebuild to chan
 | `app.memory.min-similarity`    | `MEMORY_MIN_SIMILARITY`    | `0.75`  |
 | `app.memory.candidate-limit`   | `MEMORY_CANDIDATE_LIMIT`   | `500`   |
 
+</details>
+
 ### <span style="color:hsl(160,80%,58%)">Inbound security</span>
 
+<img src="images/tables/README/inbound-security.webp" width="860" alt="Table: Inbound security (gateway-auth.enabled, gateway-auth.cors.allowed-origins, app.security.injection-guard.enabled, app.security.ssrf.block-private-networks)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Inbound security -->
 | Property                               | Env Var                   | Default                                       |
 |----------------------------------------|---------------------------|-----------------------------------------------|
 | `gateway-auth.enabled`                 | `GATEWAY_AUTH_ENABLED`    | `true`                                        |
 | `gateway-auth.cors.allowed-origins`    | `GATEWAY_CORS_ORIGINS`    | `http://localhost:3000,http://localhost:8080` |
 | `app.security.injection-guard.enabled` | `INJECTION_GUARD_ENABLED` | `true`                                        |
 | `app.security.ssrf.block-private-networks`| `SSRF_BLOCK_PRIVATE_NETWORKS`| `false`                                       |
+
+</details>
 
 ---
 
@@ -697,6 +746,11 @@ an environment-variable override (shown) so none of this needs a rebuild to chan
 Runtime feature flags under `app.features.*` (bound by `FeatureFlagProperties`) let individual
 capabilities be toggled without redeployment:
 
+<img src="images/tables/README/feature-flags.webp" width="860" alt="Table: Feature flags (app.features.human-approval-enabled, app.features.sub-agent-delegation-enabled, app.features.rag-retrieval-enabled, app.features.audit-logging-enabled, app.features.step-compaction-enabled, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Feature flags -->
 | Property                                    | Env Var                        | Default | Description                                                                             |
 |---------------------------------------------|--------------------------------|---------|-----------------------------------------------------------------------------------------|
 | `app.features.human-approval-enabled`       | `HUMAN_APPROVAL_ENABLED`       | `true`  | Master switch referenced alongside the per-tool `agent.approval-required-*` gating      |
@@ -705,6 +759,8 @@ capabilities be toggled without redeployment:
 | `app.features.audit-logging-enabled`        | `AUDIT_LOGGING_ENABLED`        | `true`  | Approval audit trail logging                                                            |
 | `app.features.step-compaction-enabled`      | `STEP_COMPACTION_ENABLED`      | `true`  | Enable `ContextCompactor` folding of older steps                                        |
 | `app.features.long-term-memory-enabled`     | `LONG_TERM_MEMORY_ENABLED`     | `false` | Distill facts from completed top-level runs and recall them into future planner prompts |
+
+</details>
 
 `graph-rag.enabled` (above, under downstream services rather than `app.features`) independently
 controls whether `HybridRagRoutingStrategy` includes the graph-RAG fan-out at all, or falls back to
@@ -789,6 +845,11 @@ Documented here rather than glossed over, since they're visible directly in the 
 <a id="port-map-and-tech-stack"></a>
 ## <span style="color:hsl(350,80%,58%)">19. 🧰 <a name="h-19-port-map-and-tech-stack"><img src="images/icons/heading/README/19-port-map-and-tech-stack.svg" height="36" align="middle" alt="Port map and tech stack"></a></span>
 
+<img src="images/tables/README/port-map-and-tech-stack.webp" width="700" alt="Table: Port map and tech stack (llm-deep-agent (this service), llm-gateway-core, llm-rag-pipeline, llm-rag-graph, llm-mcp servers)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Port map and tech stack -->
 | Service                       | Port      |
 |-------------------------------|-----------|
 | llm-deep-agent (this service) | 8090      |
@@ -796,6 +857,8 @@ Documented here rather than glossed over, since they're visible directly in the 
 | llm-rag-pipeline              | 8081      |
 | llm-rag-graph                 | 8083      |
 | llm-mcp servers               | 8082-8087 |
+
+</details>
 
 <ul>
 
